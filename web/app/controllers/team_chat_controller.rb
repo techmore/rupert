@@ -435,16 +435,14 @@ class TeamChatController < AuthenticatedController
   def rail_rooms
     @rail_rooms ||= begin
       rooms = TeamChat::Room.visible_to(Current.user).order(:kind, :name).to_a
-      memberships = TeamChat::Membership.where(user_id: Current.user.id, room_id: rooms.map(&:id)).pluck(:room_id, :last_read_message_id, :hidden_at)
-      reads = memberships.to_h { |room_id, last_read, _| [room_id, last_read] }
-      hidden = memberships.filter_map { |room_id, _, hidden_at| room_id if hidden_at }.to_set
-      me = Current.user.id
+      hidden = TeamChat::Membership.where(user_id: Current.user.id, room_id: rooms.map(&:id)).where.not(hidden_at: nil).pluck(:room_id).to_set
+      # Counted only when a view or feed asks for them, once for the whole list.
+      counts = nil
+      count = ->(room, kind) { (counts ||= TeamChat::Room.unread_counts(Current.user, rooms)).dig(room.id, kind).to_i }
       rooms.each do |room|
         room.define_singleton_method(:hidden?) { hidden.include?(room.id) }
-        unread = room.messages.visible.where('id > ?', reads[room.id].to_i).where('user_id IS NULL OR user_id != ?', me).where.not(status: 'pending')
-        room.define_singleton_method(:unread) { unread.top_level.count }
-        # Mentions count in threads too; the JSON column holds a plain id list.
-        room.define_singleton_method(:mentions) { unread.where('mentions LIKE ? OR mentions LIKE ? OR mentions LIKE ? OR mentions = ?', "[#{me},%", "%,#{me},%", "%,#{me}]", "[#{me}]").count }
+        room.define_singleton_method(:unread) { count.call(room, :unread) }
+        room.define_singleton_method(:mentions) { count.call(room, :mentions) }
       end
     end
   end
