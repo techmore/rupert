@@ -60,6 +60,26 @@ class PurchasingFlowTest < ActionDispatch::IntegrationTest
     assert_select 'h1', /GreenLeaf/
   end
 
+  test 'removing a vendor returns to the vendor list' do
+    vendor = Purchasing::Vendor.create!(tenant_id: @tenant.id, name: 'Unused supplier')
+
+    delete purchasing_vendor_path(vendor)
+    assert_redirected_to purchasing_vendors_path
+    Current.tenant = @tenant
+    refute Purchasing::Vendor.exists?(vendor.id)
+  end
+
+  test 'a vendor with purchase orders is kept and the reason is shown' do
+    vendor = Purchasing::Vendor.create!(tenant_id: @tenant.id, name: 'Active supplier')
+    Purchasing::PurchaseOrder.create!(tenant_id: @tenant.id, vendor: vendor, order_number: 'PO-KEEP-1')
+
+    delete purchasing_vendor_path(vendor)
+    assert_redirected_to purchasing_vendor_path(vendor)
+    assert_match(/can't be removed/, flash[:alert])
+    Current.tenant = @tenant
+    assert Purchasing::Vendor.exists?(vendor.id)
+  end
+
   test 'full purchase order lifecycle: draft, lines, place, receive' do
     vendor = Purchasing::Vendor.create!(tenant_id: @tenant.id, name: 'Acme Botanicals')
 
