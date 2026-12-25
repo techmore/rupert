@@ -285,9 +285,10 @@ class EncryptedBackupTest(unittest.TestCase):
 
     def test_host_pull_rejects_a_copy_that_does_not_match_or_is_not_age(self):
         self.activate(self.recipient)
-        flip = ('f=$(ls -1t {d}/rupert-*.sqlite3.gz.age | head -1); '
-                'printf "\\x00" | dd of="$f" bs=1 seek=200 conv=notrunc 2>/dev/null').format(d=self.local)
-        hook = f'OUT={self.local} STATUS_DIR={self.status} bash {BACKUP} && {flip}'
+        # Appending always changes the digest; overwriting a byte may write the value it had.
+        change = ('f=$(ls -1t {d}/rupert-*.sqlite3.gz.age | head -1); '
+                  'printf x >> "$f"').format(d=self.local)
+        hook = f'OUT={self.local} STATUS_DIR={self.status} bash {BACKUP} && {change}'
         r = subprocess.run(['bash', str(PULL)], env=self.env(OUT=self.host_out, ON_BACKUP=hook), capture_output=True, text=True)
         self.assertEqual(1, r.returncode)
         self.assertIn('digest mismatch', r.stderr)
