@@ -421,7 +421,7 @@
 .next-bar-link { font-weight:600;color:var(--color-ink);text-decoration:underline;text-underline-offset:2px; }
 .next-bar-detail { color:var(--color-taupe); }
 .next-bar-actions { display:flex;flex-wrap:wrap;align-items:center;gap:.25rem; }
-/* Inside the Rupert iPhone app (Hotwire Native): the native tab bar carries Home, Team chat, Ask
+/* Inside the Rupert iPhone and Android apps (Hotwire Native): the native tab bar carries Home, Team chat, Ask
    Rupert, Notifications and Search, and the native navigation bar shows the page title. The web top
    bar keeps only the menu, the brand and the account; the status bar and chat dock step aside. */
 .native-app .header-utilities > :not([data-controller~="dropdown"]),
@@ -430,8 +430,8 @@
 .native-app .chat-dock { display:none !important; }
 /* Full-height panels end above the app's floating tab bar; the app sets --native-bottom-inset (ios/Sources/Rupert/Banner.swift). */
 .native-app .ask-panel:not(.hidden) { padding-bottom:var(--native-bottom-inset,0px); }
-/* Inside the iPhone app the header is one solid banner with the native bar above it, which reads
-   --color-banner after each page (ios/Sources/Rupert/BannerWebViewController.swift). */
+/* Inside the apps the header is one solid banner with the native bar above it, which reads
+   --color-banner after each page (ios/Sources/Rupert/BannerWebViewController.swift, android/…/RupertWebFragment.kt). */
 .native-app .app-topbar { background:var(--color-banner);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:var(--color-edge); }
 /* Forms open as native sheets with their own Cancel button and title; the app marks those pages
    data-native-modal (ios/Sources/Rupert/Banner.swift), so the menu, account and "Next" card stay
