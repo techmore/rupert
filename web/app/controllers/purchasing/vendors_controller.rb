@@ -9,7 +9,14 @@ module Purchasing
     def index
       authorize(:module, :purchasing_read?)
       @q = params[:q].to_s.strip
-      @vendors = Purchasing::Vendor.search(@q).ordered.includes(:purchase_orders)
+      @vendors = Purchasing::Vendor.search(@q).ordered
+      # Orders and open orders per vendor, from one grouped count.
+      @order_counts = Hash.new(0)
+      @open_counts = Hash.new(0)
+      Purchasing::PurchaseOrder.group(:vendor_id, :status).count.each do |(vendor_id, status), count|
+        @order_counts[vendor_id] += count
+        @open_counts[vendor_id] += count if %w[draft ordered].include?(status)
+      end
     end
 
     def show
