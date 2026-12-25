@@ -5,7 +5,7 @@ require 'test_helper'
 # The top-bar release gate (shared/_header_gate): owners and platform administrators see the
 # open release blockers from config/release_blockers.yml; staff never do.
 class ReleaseGateTest < ActionDispatch::IntegrationTest
-  ISSUES = [419, 418, 420, 421, 424, 425, 423, 169, 472, 479, 478, 206].freeze
+  ISSUES = [419, 418, 420, 421, 424, 169, 472, 479, 478, 206].freeze
 
   setup do
     Current.tenant = tenants(:default_tenant)
