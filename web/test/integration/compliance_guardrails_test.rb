@@ -74,7 +74,7 @@ class ComplianceGuardrailsTest < ActionDispatch::IntegrationTest
 
   test 'a locked register shows approved items only, by compliant name, and blocks card on a cash-only item until a manager PIN' do
     approve!(@location, '11', name: 'Broad Spectrum Hemp Extract 1000mg', category: card_category, receipt_name: 'Hemp Extract 1000mg')
-    approve!(@location, '22', name: 'Hemp Flower 3.5g', category: cash_category, card: false)
+    approve!(@location, '22', name: 'Hemp Flower 3.5g', category: cash_category, card: false, thc_mg_per_container: '0.3')
     CompliancePolicy.create!(location: @location, locked_catalog: true)
     Ctrax::CatalogImages.any_instance.stubs(:url).returns('https://cdn.shopify.com/s/files/fixture.png')
     sign_in @owner

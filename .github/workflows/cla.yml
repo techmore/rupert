@@ -1,7 +1,8 @@
 name: Contributor License Agreement (CLA)
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it on public repositories by default.
+  pull_request:
     types: [opened, synchronize]
   issue_comment:
     types: [created]
