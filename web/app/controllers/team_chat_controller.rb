@@ -77,6 +77,8 @@ class TeamChatController < AuthenticatedController
   #   before=<id>   an older page
   #   since=<cursor> messages created or changed since the last poll
   #   thread=<id>   also the whole thread under that message
+  #   badge=1       for the status-bar badge: the room counts, and of the first page only the
+  #                 newest message someone else wrote (no pins, typing or presence)
   # Return now unchanged as the next since cursor; it may include a pagination
   # position when more than CHANGED_MAX messages changed (old time-only cursors
   # are still accepted).
@@ -90,6 +92,7 @@ class TeamChatController < AuthenticatedController
     through = Time.current
     next_cursor = through.iso8601(6)
     has_more_changes = false
+    badge = params[:badge] == '1'
     scope = @room.messages.includes(:user, :pinned_by, :attachment_infos, :ratings, reactions: :user)
     rows =
       if cursor
@@ -97,6 +100,8 @@ class TeamChatController < AuthenticatedController
         changed
       elsif params[:before].present?
         scope.visible.top_level.where(id: ...params[:before].to_i).order(id: :desc).limit(PAGE).to_a.reverse
+      elsif badge
+        scope.visible.top_level.where("author_kind != 'person' OR user_id IS NULL OR user_id != ?", Current.user.id).order(id: :desc).limit(1).to_a
       else
         scope.visible.top_level.order(id: :desc).limit(PAGE).to_a.reverse
       end
@@ -106,10 +111,10 @@ class TeamChatController < AuthenticatedController
       mark_read(rows)
       TeamChat::Presence.touch(Current.user)
     end
-    render json: {
-      now: next_cursor, messages: payload(rows), has_more: has_more, has_more_changes: has_more_changes, pins: pins, typing: typing_names, presence: presence_map,
-      rooms: rail_rooms.map { |room| { slug: room.slug, unread: room.unread, mentions: room.mentions } }
-    }
+    feed = { now: next_cursor, messages: payload(rows), has_more: has_more, has_more_changes: has_more_changes,
+             rooms: rail_rooms.map { |room| { slug: room.slug, unread: room.unread, mentions: room.mentions } } }
+    feed.merge!(pins: pins, typing: typing_names, presence: presence_map) unless badge
+    render json: feed
   end
 
   # POST /chat/:room/messages/:id/cancel
