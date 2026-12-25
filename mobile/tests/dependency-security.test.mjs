@@ -4,11 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { constants, generateKeyPairSync, privateEncrypt } from 'node:crypto';
+import { constants, createHash, generateKeyPairSync, privateEncrypt } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { verifyBackports } from '../scripts/security-backports.mjs';
 const require = createRequire(import.meta.url);
-const braces = require('braces');
 const forge = require('node-forge');
 const expoCliRequire = createRequire(require.resolve('expo/package.json'));
 const expoCliRoot = dirname(expoCliRequire.resolve('@expo/cli/package.json'));
@@ -17,23 +16,14 @@ test('backports match the reviewed upstream versions and source hashes', () => {
   verifyBackports();
 });
 
-test('brace walkers reject adversarial nesting and cycles without stack exhaustion', () => {
-  let ast = { type: 'text', value: 'a' };
-  for (let i = 0; i < 2000; i++) ast = { type: 'root', nodes: [ast] };
-  const cycle = { type: 'root', nodes: [] };
-  cycle.nodes.push(cycle);
-  for (const method of ['compile', 'expand', 'stringify']) {
-    for (const input of [ast, cycle, '{'.repeat(2000) + 'a,b' + '}'.repeat(2000), '{'.repeat(2000) + 'a,b']) {
-      assert.throws(() => braces[method](input), error => error instanceof SyntaxError && /nesting depth|Cyclic/.test(error.message), method);
-    }
+test('braces left the Expo 58.1 tree; a copy that returns needs its backport restored', () => {
+  // Nothing in the Expo 58.1.4 tree depends on micromatch, so braces 3.0.3 and its local backport are gone.
+  // If any package brings one back, restore the backport and its regression tests from git history first.
+  for (const name of ['braces', 'micromatch', 'fill-range']) {
+    assert.deepEqual(lockedCopies(name).map(([path]) => path), []);
+    assert.deepEqual(lockedDependents(name), []);
+    assert.throws(() => require.resolve(`${name}/package.json`), { code: 'MODULE_NOT_FOUND' });
   }
-});
-
-test('normal Expo glob patterns still compile, expand and stringify', () => {
-  assert.deepEqual(braces.expand('src/{ios,android}/{a,b}.ts'), ['src/ios/a.ts', 'src/ios/b.ts', 'src/android/a.ts', 'src/android/b.ts']);
-  assert.equal(braces.compile('src/{ios,android}/*.ts'), 'src/(ios|android)/*.ts');
-  assert.equal(braces.stringify(braces.parse('src/{ios,android}/*.ts')), 'src/{ios,android}/*.ts');
-  assert.deepEqual(require('micromatch')(['src/a.ts', 'src/b.tsx', 'src/c.js'], 'src/*.{ts,tsx}'), ['src/a.ts', 'src/b.tsx']);
 });
 
 test('RSA verification accepts valid signatures and rejects hidden DigestAlgorithm data', () => {
@@ -77,12 +67,12 @@ const lockedCopies = name => Object.entries(lock.packages).filter(([path]) => pa
 const lockedDependents = name => Object.entries(lock.packages).filter(([, entry]) => ['dependencies', 'optionalDependencies', 'peerDependencies']
   .some(kind => entry[kind]?.[name])).map(([path]) => path);
 
-test('Expo build tooling resolves fixed node-forge and minimatch releases', () => {
+test('Expo build tooling resolves fixed node-forge, minimatch and cross-spawn releases', () => {
   // node-forge 1.4.1+ fixes GHSA-5x38/hqq3/8hrf/jc66/7wch/5cwg/525v/6wvx/4487/h6cr/4642; 1.4.2 adds the
   // canonical DigestInfo check that supersedes the local GHSA-86w9 backport. minimatch 11.0.1 fixes
   // GHSA-g3hv-75wg-m249 (forced by overrides; @expo/fingerprint still declares ^10).
-  for (const [name, minimum] of [['node-forge', '1.4.2'], ['minimatch', '11.0.1']]) {
-    for (const consumer of consumers[name]) {
+  for (const [name, minimum] of [['node-forge', '1.4.4'], ['minimatch', '11.0.8'], ['cross-spawn', '7.1.1']]) {
+    for (const consumer of consumers[name] ?? []) {
       const version = resolvedFrom(consumer, name);
       assert.ok(atLeast(version, minimum), `${consumer} resolves ${name} ${version}, below ${minimum}`);
     }
@@ -148,17 +138,20 @@ test('installer fails closed on skipped, tampered or unknown upstream source', (
   const root = mkdtempSync(join(tmpdir(), 'rupert-security-'));
   try {
     const put = (relative, data) => { const path = join(root, relative); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); };
-    const manifest = JSON.parse(readFileSync(new URL('../security/backports.json', import.meta.url), 'utf8'));
+    // No backport is active today, so a made-up package keeps the installer itself covered.
+    const sha256 = text => createHash('sha256').update(text).digest('hex');
+    const before = 'module.exports = 1;\n';
+    const after = 'module.exports = 2;\n';
+    const added = 'module.exports = 3;\n';
+    const manifest = { advisories: {}, changes: [
+      { package: 'sample', version: '1.0.0', path: 'lib/added.js', before_sha256: null, after_sha256: sha256(added), content: added },
+      { package: 'sample', version: '1.0.0', path: 'lib/index.js', before_sha256: sha256(before), after_sha256: sha256(after), find: '= 1;', replace: '= 2;' }
+    ] };
     put('package.json', '{}');
     put('scripts/security-backports.mjs', readFileSync(new URL('../scripts/security-backports.mjs', import.meta.url)));
     put('security/backports.json', JSON.stringify(manifest));
-    for (const change of manifest.changes) {
-      put(`node_modules/${change.package}/package.json`, JSON.stringify({ version: change.version }));
-      if (change.before_sha256 !== null) {
-        const patched = readFileSync(join(dirname(require.resolve(`${change.package}/package.json`)), change.path), 'utf8');
-        put(`node_modules/${change.package}/${change.path}`, patched.replace(change.replace, change.find));
-      }
-    }
+    put('node_modules/sample/package.json', JSON.stringify({ version: '1.0.0' }));
+    put('node_modules/sample/lib/index.js', before);
     const run = (...args) => spawnSync(process.execPath, [join(root, 'scripts/security-backports.mjs'), ...args], { encoding: 'utf8' });
     symlinkSync('scripts', join(root, 'scripts-link'), 'dir');
     const viaLink = spawnSync(process.execPath, [join(root, 'scripts-link/security-backports.mjs')], { encoding: 'utf8' });
@@ -168,9 +161,14 @@ test('installer fails closed on skipped, tampered or unknown upstream source', (
     assert.equal(run('--apply').status, 0);
     assert.equal(run('--apply').status, 0, 'application is idempotent');
     assert.equal(run().status, 0);
-    put('node_modules/braces/lib/compile.js', 'unrecognized source');
+    assert.equal(readFileSync(join(root, 'node_modules/sample/lib/index.js'), 'utf8'), after);
+    assert.equal(readFileSync(join(root, 'node_modules/sample/lib/added.js'), 'utf8'), added);
+    put('node_modules/sample/lib/index.js', 'unrecognized source');
     assert.notEqual(run().status, 0, 'tampering cannot pass verification');
     assert.notEqual(run('--apply').status, 0, 'unknown source is never overwritten');
-    assert.equal(readFileSync(join(root, 'node_modules/braces/lib/compile.js'), 'utf8'), 'unrecognized source');
+    assert.equal(readFileSync(join(root, 'node_modules/sample/lib/index.js'), 'utf8'), 'unrecognized source');
+    put('node_modules/sample/lib/index.js', before);
+    put('node_modules/sample/package.json', JSON.stringify({ version: '1.0.1' }));
+    assert.notEqual(run('--apply').status, 0, 'an unreviewed version is never patched');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
