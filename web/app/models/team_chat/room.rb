@@ -34,6 +34,25 @@ module TeamChat
           .or(open.where(kind: 'dm', id: Membership.where(user_id: user.id).select(:room_id)))
     }
 
+    # { room_id => { unread:, mentions: } } for the rooms with something this person has not read, in one query.
+    # Unread counts top-level messages; mentions count in threads too (the JSON column holds a plain id list).
+    # The joins run room, read position, messages, so each room reads only its messages after that position.
+    def self.unread_counts(user, rooms)
+      mine = { me: user.id, only: "[#{user.id}]", first: "[#{user.id},%", middle: "%,#{user.id},%", last: "%,#{user.id}]" }
+      where(id: rooms.map(&:id))
+        .joins(sanitize_sql_array(['LEFT JOIN chat_memberships ON chat_memberships.room_id = chat_rooms.id AND chat_memberships.user_id = :me', mine]))
+        .joins('INNER JOIN chat_messages ON chat_messages.room_id = chat_rooms.id AND chat_messages.id > COALESCE(chat_memberships.last_read_message_id, 0)')
+        .where(chat_messages: { deleted_at: nil })
+        .where.not(chat_messages: { status: 'pending' })
+        .where('chat_messages.user_id IS NULL OR chat_messages.user_id != :me', mine)
+        .group(:id)
+        .pluck(:id, Arel.sql('SUM(CASE WHEN chat_messages.parent_id IS NULL THEN 1 ELSE 0 END)'), Arel.sql(sanitize_sql_array([<<~SQL.squish, mine])))
+          SUM(CASE WHEN chat_messages.mentions = :only OR chat_messages.mentions LIKE :first OR chat_messages.mentions LIKE :middle
+            OR chat_messages.mentions LIKE :last THEN 1 ELSE 0 END)
+        SQL
+        .to_h { |id, unread, mentions| [id, { unread: unread, mentions: mentions }] }
+    end
+
     MAIN_SLUG = 'admins'
     MAIN_TOPIC = 'All admins, with Rupert. Rupert answers every message, except one that starts with @ a colleague. Mention a local model (@qwen, @gemma) to ask it instead.'
 

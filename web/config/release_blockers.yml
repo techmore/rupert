@@ -12,17 +12,17 @@ items:
     needed: "Jan: authorize and approve the backup destination using a herbalhealerscbd.com Google account. Only available for herbalhealerscbd.com addresses. A platform administrator must open Google Drive setup and complete consent because backups contain every workspace. If Google says access denied, the Google Cloud project administrator must approve the account or Workspace consent configuration. A connection alone does not pass this gate: verify upload, downloaded checksum and an isolated restore. Keep whole-instance backups in Rupert Backups, workspace documents in Rupert Document Retention — workspace name / year / month / source / category, and incoming files in a separate import folder. Retained documents include date, record ID, checksum prefix and original filename."
     link: /settings#drive
     link_label: Authorize and approve Google Drive
-    issues: [419, 418, 420, 421]
+    issues: [419, 420, 421]
     status: open
   - id: payroll_review
     title: Payroll professional review
     needed: "Jan: nominate the payroll reviewer and provide the agreed pay rules, a synthetic draft pay run and expected totals. The reviewer must check overtime, tips, bonuses, deductions, corrections and exports. Record the reviewer, date, result and remaining corrections in the linked gate; do not upload employee information to GitHub."
-    issues: [424, 425]
+    issues: [424]
     status: open
   - id: pay_period
     title: 'Pay period: Jan to choose'
     needed: Choose weekly or every two weeks and the day the pay week starts, under Settings → Pay rules.
-    issues: [423]
+    issues: [424]
     status: open
     done_when: pay_period_chosen
     link: /settings#pay-rules

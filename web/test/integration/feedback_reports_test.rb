@@ -79,6 +79,19 @@ class FeedbackReportsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test 'the build id survives when its digits look like a card number' do
+    revision = '52fc9cf2f1db5cff41c0c6b513546446738919ac'
+    assert CardData.contains?(revision)
+    BuildInfo.stubs(:current).returns(BuildInfo.new(revision: revision))
+    sign_in(@cashier)
+    get dashboard_path
+    file_report(client: { theme: 'pan4111111111111111' }.to_json)
+    assert_response :created
+    context = JSON.parse(AgentFeedback.last.attachments.find_by(kind: 'client_context').text_body)
+    assert_equal revision, context['build']
+    assert_equal "pan#{CardData::REPLACEMENT}", context['theme']
+  end
+
   test 'attachments are scrubbed, capped and shown only to administrators' do
     sign_in(@cashier)
     get dashboard_path
