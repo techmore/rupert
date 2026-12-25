@@ -55,7 +55,7 @@ module Purchasing
     def destroy
       authorize(:module, :purchasing_write?)
       @vendor.destroy
-      redirect_to(vendors_path, notice: 'Vendor removed.')
+      redirect_to(purchasing_vendors_path, notice: 'Vendor removed.')
     rescue ActiveRecord::DeleteRestrictionError
       redirect_to(@vendor, alert: "Vendor has purchase orders and can't be removed.")
     end
