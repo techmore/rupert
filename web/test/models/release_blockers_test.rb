@@ -18,7 +18,7 @@ class ReleaseBlockersTest < ActiveSupport::TestCase
     Current.tenant = tenants(:default_tenant)
     gate = ReleaseBlockers.load(ReleaseBlockers::PATH)
     item = gate.items.find { |candidate| candidate.id == 'pay_period' }
-    assert_equal ['pay_period_chosen', '/settings#pay-rules', [423]], [item.done_when, item.link, item.issues]
+    assert_equal ['pay_period_chosen', '/settings#pay-rules', [424]], [item.done_when, item.link, item.issues]
     assert item.open?
     assert_equal 8, gate.open_count
     PayRules.save!({ pay_period: 'weekly', week_start_day: 'thursday' }, actor: users(:regular_user))

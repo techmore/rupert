@@ -112,7 +112,7 @@ times.
 
 ## Open gaps
 
-- #418: prove retained upload bytes are in a consistent backup and recoverable
+- #420: prove retained upload bytes are in a consistent backup and recoverable
   with the original keys. Open.
 - Not verified: real exports other than through existing importer contracts,
   the drop folder on SER8, behaviour behind the production proxy body limit,
