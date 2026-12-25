@@ -40,7 +40,7 @@ class StockGlance
       fresh = snapshot.captured_at > SourceSyncStatus::FRESH_FOR.ago
       snapshot.records.each do |record|
         id = wanted[record['website_variant_id'].to_s] or next
-        quantity = record['quantity'].to_s.match?(/\A-?\d+\z/) ? record['quantity'].to_i : nil
+        quantity = record['quantity'].to_s.match?(/\A-?\d+(?:\.0+)?\z/) ? record['quantity'].to_i : nil
         (out[id] ||= []) << Figure.new(place: snapshot.location.name, quantity: quantity, fresh: fresh)
       end
     end

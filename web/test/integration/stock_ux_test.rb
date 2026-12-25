@@ -158,6 +158,16 @@ class StockUxTest < ActionDispatch::IntegrationTest
     assert level
   end
 
+  test 'at a glance reads a C-Trax count written with zero decimals, and leaves a fraction unknown' do
+    InventoryLevel.create!(source: 'shopify', locationId: @shopify_location.id, shopifyVariantId: @variant.id, quantity: 6, available: 6, updatedAt: Time.current)
+    { '4.000000' => '4', '2.5' => 'unknown' }.each do |stored, shown|
+      CtraxStockSnapshot.where(location: @ctrax_location).delete_all
+      ctrax_snapshot!([{ 'id' => '3001', 'quantity' => stored, 'manage_stock' => true, 'website_variant_id' => '501' }])
+      figure = StockGlance.new(query: 'gummies 10').items.first.ctrax.first
+      assert_equal shown, figure.quantity&.to_s || 'unknown', stored
+    end
+  end
+
   test 'the register explains why it is empty when every item lacks a website image' do
     ctrax_snapshot!([{ 'id' => '3001', 'name' => 'Gummies', 'quantity' => '4', 'manage_stock' => true, 'price_cents' => 1000 }])
     sign_in(@admin)
