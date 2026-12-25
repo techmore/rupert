@@ -77,6 +77,8 @@ class TeamChatController < AuthenticatedController
   #   before=<id>   an older page
   #   since=<cursor> messages created or changed since the last poll
   #   thread=<id>   also the whole thread under that message
+  #   badge=1       for the status-bar badge: the room counts, and of the first page only the
+  #                 newest message someone else wrote (no pins, typing or presence)
   # Return now unchanged as the next since cursor; it may include a pagination
   # position when more than CHANGED_MAX messages changed (old time-only cursors
   # are still accepted).
@@ -90,6 +92,7 @@ class TeamChatController < AuthenticatedController
     through = Time.current
     next_cursor = through.iso8601(6)
     has_more_changes = false
+    badge = params[:badge] == '1'
     scope = @room.messages.includes(:user, :pinned_by, :attachment_infos, :ratings, reactions: :user)
     rows =
       if cursor
@@ -97,6 +100,8 @@ class TeamChatController < AuthenticatedController
         changed
       elsif params[:before].present?
         scope.visible.top_level.where(id: ...params[:before].to_i).order(id: :desc).limit(PAGE).to_a.reverse
+      elsif badge
+        scope.visible.top_level.where("author_kind != 'person' OR user_id IS NULL OR user_id != ?", Current.user.id).order(id: :desc).limit(1).to_a
       else
         scope.visible.top_level.order(id: :desc).limit(PAGE).to_a.reverse
       end
@@ -106,10 +111,10 @@ class TeamChatController < AuthenticatedController
       mark_read(rows)
       TeamChat::Presence.touch(Current.user)
     end
-    render json: {
-      now: next_cursor, messages: payload(rows), has_more: has_more, has_more_changes: has_more_changes, pins: pins, typing: typing_names, presence: presence_map,
-      rooms: rail_rooms.map { |room| { slug: room.slug, unread: room.unread, mentions: room.mentions } }
-    }
+    feed = { now: next_cursor, messages: payload(rows), has_more: has_more, has_more_changes: has_more_changes,
+             rooms: rail_rooms.map { |room| { slug: room.slug, unread: room.unread, mentions: room.mentions } } }
+    feed.merge!(pins: pins, typing: typing_names, presence: presence_map) unless badge
+    render json: feed
   end
 
   # POST /chat/:room/messages/:id/cancel
@@ -435,16 +440,14 @@ class TeamChatController < AuthenticatedController
   def rail_rooms
     @rail_rooms ||= begin
       rooms = TeamChat::Room.visible_to(Current.user).order(:kind, :name).to_a
-      memberships = TeamChat::Membership.where(user_id: Current.user.id, room_id: rooms.map(&:id)).pluck(:room_id, :last_read_message_id, :hidden_at)
-      reads = memberships.to_h { |room_id, last_read, _| [room_id, last_read] }
-      hidden = memberships.filter_map { |room_id, _, hidden_at| room_id if hidden_at }.to_set
-      me = Current.user.id
+      hidden = TeamChat::Membership.where(user_id: Current.user.id, room_id: rooms.map(&:id)).where.not(hidden_at: nil).pluck(:room_id).to_set
+      # Counted only when a view or feed asks for them, once for the whole list.
+      counts = nil
+      count = ->(room, kind) { (counts ||= TeamChat::Room.unread_counts(Current.user, rooms)).dig(room.id, kind).to_i }
       rooms.each do |room|
         room.define_singleton_method(:hidden?) { hidden.include?(room.id) }
-        unread = room.messages.visible.where('id > ?', reads[room.id].to_i).where('user_id IS NULL OR user_id != ?', me).where.not(status: 'pending')
-        room.define_singleton_method(:unread) { unread.top_level.count }
-        # Mentions count in threads too; the JSON column holds a plain id list.
-        room.define_singleton_method(:mentions) { unread.where('mentions LIKE ? OR mentions LIKE ? OR mentions LIKE ? OR mentions = ?', "[#{me},%", "%,#{me},%", "%,#{me}]", "[#{me}]").count }
+        room.define_singleton_method(:unread) { count.call(room, :unread) }
+        room.define_singleton_method(:mentions) { count.call(room, :mentions) }
       end
     end
   end

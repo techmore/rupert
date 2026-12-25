@@ -109,7 +109,7 @@ Activity entries: `drive_backup_run`, `drive_disconnected`, `drive_domain_set`,
 ## Open gaps
 
 - #419: Google Drive consent and a verified real upload and restore. Open.
-- #418: prove upload bytes are backed up and restorable with their keys. Open.
+- #420: prove upload bytes are backed up and restorable with their keys. Open.
 - #420: prove the daily recovery objective from dated receipts and run a
   restore drill. Open.
 - #421: encryption in transit and at rest for uploads, chat, payroll and
