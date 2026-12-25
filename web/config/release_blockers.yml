@@ -17,12 +17,12 @@ items:
   - id: payroll_review
     title: Payroll professional review
     needed: "Jan: nominate the payroll reviewer and provide the agreed pay rules, a synthetic draft pay run and expected totals. The reviewer must check overtime, tips, bonuses, deductions, corrections and exports. Record the reviewer, date, result and remaining corrections in the linked gate; do not upload employee information to GitHub."
-    issues: [424, 425]
+    issues: [424]
     status: open
   - id: pay_period
     title: 'Pay period: Jan to choose'
     needed: Choose weekly or every two weeks and the day the pay week starts, under Settings → Pay rules.
-    issues: [423]
+    issues: [424]
     status: open
     done_when: pay_period_chosen
     link: /settings#pay-rules
