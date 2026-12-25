@@ -25,15 +25,14 @@ The release scope comes from the gate items in #326. Each guide covers the
 | [Training](training.md) | `learning`, `training` | #399, #409–#412 |
 | [Customers (CRM)](customers.md) | `customers` | #414 |
 | [Marketing and influencers](marketing.md) | `marketing`, `influencers` | #415–#417 |
-| [Uploads inbox](uploads.md) | `uploads` | #418 |
-| [Backups and restore](backups.md) | none (System health and Settings) | #400, #418–#421 |
+| [Uploads inbox](uploads.md) | `uploads` | #420 |
+| [Backups and restore](backups.md) | none (System health and Settings) | #400, #419–#421 |
 | [Time clock and timesheets](timesheets.md) | `time_clock`, `timesheets`, `time_keeping`, `punch_history`, `square_timesheets`, `ctrax_timesheets` | #422 |
 | [Payroll and incentives](payroll.md) | `payroll`, `incentives` | #423–#425 |
 | [Dashboard and cash flow](finance-dashboard.md) | `dashboard`, `cash_flow` | #427 |
 | [Staff app (mobile)](staff-app.md) | none (serves `time_clock`, `timesheets`) | #436 |
 
-Not covered: the native macOS and elementary OS menus
-([#428](https://github.com/techmore/rupert/issues/428)) are not built, so they
+Not covered: the native macOS and elementary OS menus are not built, so they
 have no guide yet. Modules outside the release gate (stock, bookkeeping beyond
 the dashboard and cash flow, reports, POS) have no guide yet.
 
