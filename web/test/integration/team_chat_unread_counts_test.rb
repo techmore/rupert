@@ -25,7 +25,7 @@ class TeamChatUnreadCountsTest < ActionDispatch::IntegrationTest
     many = message_count_queries { get team_chat_unread_path, as: :json }
 
     assert_equal 8, response.parsed_body['unread']
-    assert_equal [1, 1], [few, many], 'message queries with the default rooms, then with 8 more'
+    assert_equal [1, 1], [few.size, many.size], "message queries with the default rooms, then with 8 more:\n#{(few + many).join("\n")}"
   end
 
   test 'counts leave out read, deleted, pending and own messages, and keep threads to mentions' do
@@ -56,10 +56,13 @@ class TeamChatUnreadCountsTest < ActionDispatch::IntegrationTest
     TeamChat::Room.create!(name: name, created_by: @other)
   end
 
+  # The statements that read chat messages, leaving out Rails looking up the table's columns.
   def message_count_queries(&)
-    count = 0
-    counter = ->(*, payload) { count += 1 if !payload[:cached] && payload[:sql].match?(/\ASELECT.*"?chat_messages"?/m) }
+    statements = []
+    counter = lambda do |*, payload|
+      statements << payload[:sql] if !payload[:cached] && payload[:name] != 'SCHEMA' && payload[:sql].match?(/\ASELECT.*chat_messages/m)
+    end
     ActiveSupport::Notifications.subscribed(counter, 'sql.active_record', &)
-    count
+    statements
   end
 end
