@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require_relative '../support/compliance_fixtures'
 require_relative '../support/device_reader_fixture'
 require_relative '../support/ops_log_helper'
 
@@ -8,6 +9,7 @@ require_relative '../support/ops_log_helper'
 # register; a token, a device and an amount that must match; a report that is
 # only a hint; and no card data, ever. Fake provider, public test card only.
 class NativeReaderAttemptsTest < ActionDispatch::IntegrationTest
+  include ComplianceFixtures
   include DeviceReaderFixture
   include OpsLogHelper
   include ActiveJob::TestHelper
@@ -295,15 +297,19 @@ class NativeReaderAttemptsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'a refund or void of a reader payment needs sales.write and a reason, through the existing reversal route' do
+  test 'a refund or void of a reader payment needs sales.write, a reason and a manager PIN for a cashier, through the existing reversal route' do
     token = open_attempt
     start(token)
     send_result(token, in_workspace { tap })
     confirm
-    post reverse_pos_checkout_path(@checkout.id), params: { amount: '11.66', reason: 'no' }
+    manager = in_workspace { manager_with_pin(pin: '432100') }
+    approval = { override_user_id: manager.id, override_pin: '432100' }
+    post reverse_pos_checkout_path(@checkout.id), params: { amount: '11.66', reason: 'Customer return' }
+    assert_match(/manager must approve this refund/, flash[:alert])
+    post reverse_pos_checkout_path(@checkout.id), params: { amount: '11.66', reason: 'no', **approval }
     assert_match(/reason/, flash[:alert])
     assert_empty in_workspace { PosCardReversal.where(pos_checkout_id: @checkout.id).to_a }
-    post reverse_pos_checkout_path(@checkout.id), params: { amount: '5.00', reason: 'Customer return' }
+    post reverse_pos_checkout_path(@checkout.id), params: { amount: '5.00', reason: 'Customer return', **approval }
     assert_match(/Refunded 5.00/, flash[:notice])
     delete logout_path
     employee = User.create!(tenant: @tenant, email: 'reader-refund-employee@example.test', password: 'password123', role: 'employee')

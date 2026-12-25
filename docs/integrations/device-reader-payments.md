@@ -297,7 +297,7 @@ prevent: the server waits five minutes and the app must stop at three.
 ## Voids and refunds
 
 `Pos::CardReversal` handles them with the same permission (`sales.write`), reason and amount rules as
-every other card payment. The whole sale is voided while the provider allows it. A partial amount, or
+every other card payment. A cashier also needs a manager's override PIN, as for any card refund. The whole sale is voided while the provider allows it. A partial amount, or
 a sale the provider says can no longer be voided, is refunded under the reversal's own reference. A
 lost answer stays `unknown` and is settled by a read-only recheck. In this change both go to the fake
 provider.
@@ -401,4 +401,5 @@ problem.
    and slower for the cashier.
 3. A late approval on a checkout that has moved on is flagged for a manager. It could instead be
    voided automatically.
-4. Staff accounts (`pos.use`) may take a phone payment. Refunds still need `sales.write`.
+4. Staff accounts (`pos.use`) may take a phone payment. Refunds still need `sales.write`, and a manager's
+   override PIN when a cashier starts them.
