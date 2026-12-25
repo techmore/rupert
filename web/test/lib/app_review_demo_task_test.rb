@@ -105,6 +105,13 @@ class AppReviewDemoTaskTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the declared cash tip lands on the last workday when yesterday was a weekend' do
+    monday = Date.new(2026, 12, 21)
+    travel_to(monday.in_time_zone + 11.hours)
+    run_task('REVIEW_PASSWORD' => PASSWORD, 'REVIEW_WORKER_PASSWORD' => "#{PASSWORD}-worker", 'REVIEW_DEMO_RESET' => nil)
+    in_demo { assert_equal [monday - 3], TipAllocation.where(tip_method: 'cash').pluck(:business_date) }
+  end
+
   test 'running again adds nothing and keeps the password it is given' do
     run_task('REVIEW_PASSWORD' => PASSWORD, 'REVIEW_DEMO_RESET' => nil)
     counts = -> { in_demo { [User.where(tenant_id: demo_tenant.id).count, Location.count, ShopifyVariant.count, InventoryLevel.count, Core::Order.count, Core::OrderLine.count, InventoryCountItem.count, Projects::Task.count, Notification.count, TeamChat::Message.count, TeamChat::Room.count, ClockShift.count, ClockBreak.count, People::ScheduledShift.count, People::LeaveRequest.count, TipAllocation.count, People::Timesheet.count] } }

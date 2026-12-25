@@ -75,13 +75,21 @@ class FeedbackReport
 
   def attachments
     {
-      'client_context' => text_attachment('client_context', 'application/json', JSON.pretty_generate(client_context)),
+      'client_context' => client_context_attachment,
       'js_errors' => text_attachment('js_errors', 'application/json', js_errors),
       'dom_snapshot' => text_attachment('dom_snapshot', 'text/html', @params[:dom_snapshot]),
       'server_log' => text_attachment('server_log', 'text/plain', server_log),
       'sql_queries' => text_attachment('sql_queries', 'text/plain', sql_queries),
       'screenshot' => screenshot
     }.compact
+  end
+
+  # The build id is Rupert's own and is added after scrubbing: digits inside a commit
+  # hash can pass for a card number, which would hide the build being reported.
+  def client_context_attachment
+    text_attachment('client_context', 'application/json', JSON.pretty_generate(client_context.merge('build' => '-'))).tap do |attachment|
+      attachment[:text_body] = attachment[:text_body].sub('"build": "-"') { "\"build\": #{BuildInfo.current.revision.to_json}" }
+    end
   end
 
   def text_attachment(kind, content_type, text)
@@ -104,7 +112,7 @@ class FeedbackReport
   def client_context
     sent = parse_json(@params[:client]).then { |hash| hash.is_a?(Hash) ? hash : {} }
     sent.slice(*CLIENT_KEYS).transform_values { |value| scalar(value) }.merge(
-      'page' => FeedbackSanitizer.scrub_url(@params[:page_url]), 'build' => BuildInfo.current.revision, 'built_at' => BuildInfo.current.built_at&.iso8601,
+      'page' => FeedbackSanitizer.scrub_url(@params[:page_url]), 'built_at' => BuildInfo.current.built_at&.iso8601,
       'user_agent' => @request.user_agent.to_s.first(300), 'report_request_id' => @request.request_id,
       'page_request_id' => @params[:page_request_id].to_s.gsub(/[^\w-]/, '').first(64).presence, 'reporter_role' => @user.role,
       'reported_at' => Time.current.iso8601

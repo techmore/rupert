@@ -50,7 +50,7 @@ Each module has a guide in [module-guides/](module-guides/README.md) whose
 | POS | The full-screen exception in [§5 POS](ui-standards.md#pos) | Not in the release scope |
 | Staff web app (`/employee`) | Same tokens and verbs; its own small layout for staff accounts | [staff app](module-guides/staff-app.md) |
 | Staff mobile app (`mobile/`) | Verbiage (§7) and states (§8) apply. It does not share the web tokens: colours are hard-coded in `mobile/App.tsx`, and it has no dark appearance. | [staff app](module-guides/staff-app.md) |
-| Native desktop menus (macOS, elementary OS) | Not built; tracked in [#428](https://github.com/techmore/rupert/issues/428) | None yet |
+| Native desktop menus (macOS, elementary OS) | Not built or planned | None yet |
 
 ## 3. Validating a module
 
@@ -97,5 +97,5 @@ above.
 ## 4. Status
 
 No module has a recorded desktop and phone walk against this guide yet. Record
-results on [#432](https://github.com/techmore/rupert/issues/432) (cross-module
-consistency) with the fields in §3.
+results in the module's own guide with the fields in §3, and file one issue for
+each inconsistency.
