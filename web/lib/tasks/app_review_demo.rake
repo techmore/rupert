@@ -404,9 +404,15 @@ module AppReviewDemo
     worker.leave_balance('vacation').tap { |b| b.update!(used_hours: 24) if b.used_hours.zero? }
   end
 
+  # The most recent weekday before today: Friday when run on a Sunday or Monday.
+  def last_workday(today)
+    (1..3).map { |days_ago| today - days_ago }.find(&:on_weekday?)
+  end
+
   # Card tips shared between the two staff on shift and a cash tip the worker declared, this week.
   def ensure_tips!(staff, shop, now)
     zone = BusinessClock.zone(tenant: Current.tenant, location: shop)
+    cash_tip_day = last_workday(now.in_time_zone(zone).to_date)
     (1..5).each do |days_ago|
       day = now.in_time_zone(zone).to_date - days_ago
       next if day.saturday? || day.sunday?
@@ -424,7 +430,7 @@ module AppReviewDemo
           gross_tip_cents: gross, share_count: 2, occurred_at: at, business_date: day, evidence: 'time_register',
           settled_at: days_ago > 2 ? at + 1.day : nil, note: 'Card tips from the front register, shared evenly.')
       end
-      next unless days_ago == 1
+      next unless day == cash_tip_day
 
       TipAllocation.create!(employee: staff[:worker], location_id: shop.id, source_kind: 'declared', source_ref: "#{ref}-cash", tip_method: 'cash',
         status: 'settled', amount_cents: 1400, occurred_at: at + 4.hours, business_date: day, evidence: 'declared', created_by: staff[:worker].user,
