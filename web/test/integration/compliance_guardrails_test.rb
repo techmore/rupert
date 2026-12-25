@@ -74,7 +74,7 @@ class ComplianceGuardrailsTest < ActionDispatch::IntegrationTest
 
   test 'a locked register shows approved items only, by compliant name, and blocks card on a cash-only item until a manager PIN' do
     approve!(@location, '11', name: 'Broad Spectrum Hemp Extract 1000mg', category: card_category, receipt_name: 'Hemp Extract 1000mg')
-    approve!(@location, '22', name: 'Hemp Flower 3.5g', category: cash_category, card: false)
+    approve!(@location, '22', name: 'Hemp Flower 3.5g', category: cash_category, card: false, thc_mg_per_container: '0.3')
     CompliancePolicy.create!(location: @location, locked_catalog: true)
     Ctrax::CatalogImages.any_instance.stubs(:url).returns('https://cdn.shopify.com/s/files/fixture.png')
     sign_in @owner
@@ -189,10 +189,10 @@ class ComplianceGuardrailsTest < ActionDispatch::IntegrationTest
 
   test 'a manager sets an override PIN only with their password' do
     sign_in @manager
-    patch compliance_override_pin_path, params: { current_password: 'wrong', pin: '2468', pin_confirmation: '2468' }
-    assert_not @manager.reload.valid_pos_override_pin?('2468')
-    patch compliance_override_pin_path, params: { current_password: 'password123', pin: '2468', pin_confirmation: '2468' }
-    assert @manager.reload.valid_pos_override_pin?('2468')
+    patch compliance_override_pin_path, params: { current_password: 'wrong', pin: '246810', pin_confirmation: '246810' }
+    assert_not @manager.reload.valid_pos_override_pin?('246810')
+    patch compliance_override_pin_path, params: { current_password: 'password123', pin: '246810', pin_confirmation: '246810' }
+    assert @manager.reload.valid_pos_override_pin?('246810')
     assert_equal 'override_pin_set', ComplianceEvent.last.action
     delete logout_path
     sign_in cashier

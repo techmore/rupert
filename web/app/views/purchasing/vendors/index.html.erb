@@ -39,9 +39,9 @@
               <td class="td text-mocha"><%= vendor.contact_name.presence || '—' %></td>
               <td class="td text-mocha"><%= vendor.email.presence || '—' %></td>
               <td class="td"><span class="pill-taupe"><%= vendor.payment_terms.presence || '—' %></span></td>
-              <td class="td num text-mocha"><%= vendor.purchase_orders.count %></td>
+              <td class="td num text-mocha"><%= @order_counts[vendor.id] %></td>
               <td class="td num">
-                <% open = vendor.purchase_orders.where(status: %w[draft ordered]).count %>
+                <% open = @open_counts[vendor.id] %>
                 <% if open.positive? %><span class="pill-clay"><%= open %> open</span><% else %><span class="text-taupe">—</span><% end %>
               </td>
             </tr>

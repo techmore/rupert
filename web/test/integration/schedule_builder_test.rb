@@ -84,10 +84,10 @@ class ScheduleBuilderTest < ActionDispatch::IntegrationTest
     delete logout_path
     post login_path, params: { email: @manager.email, password: 'password123' }
 
-    travel_to(@monday - 3) do
-      assert_difference -> { People::SchedulePublication.count }, 1 do
-        post publish_people_scheduled_shifts_path(week: @monday.iso8601)
-      end
+    # Stay on this date: going back to today would expire the 14-day session cookie.
+    travel_to(@monday - 3)
+    assert_difference -> { People::SchedulePublication.count }, 1 do
+      post publish_people_scheduled_shifts_path(week: @monday.iso8601)
     end
     assert_redirected_to people_scheduled_shifts_path(week: @monday.iso8601)
     assert_includes flash[:notice], 'Posted 1 shift to 1 person'
