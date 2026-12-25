@@ -1,11 +1,11 @@
 {
   "scan_info": {
-    "app_path": "/__w/rupert/rupert/web",
-    "rails_version": "8.1.4",
-    "security_warnings": 20,
-    "start_time": "2026-10-19 21:46:27 +0000",
-    "end_time": "2026-10-19 21:46:43 +0000",
-    "duration": 16.785163095,
+    "app_path": "/opt/web",
+    "rails_version": "8.1.4.1",
+    "security_warnings": 30,
+    "start_time": "2026-12-25 00:58:10 +0000",
+    "end_time": "2026-12-25 00:58:40 +0000",
+    "duration": 29.993948067,
     "checks_performed": [
       "BasicAuth",
       "BasicAuthTimingAttack",
@@ -87,96 +87,30 @@
       "XMLDoS",
       "YAMLParsing"
     ],
-    "number_of_controllers": 146,
-    "number_of_models": 134,
-    "number_of_templates": 317,
-    "ruby_version": "4.0.7",
+    "number_of_controllers": 254,
+    "number_of_models": 249,
+    "number_of_templates": 546,
+    "ruby_version": "4.0.9",
     "brakeman_version": "8.1.0"
   },
   "warnings": [
     {
-      "warning_type": "Mass Assignment",
-      "warning_code": 105,
-      "fingerprint": "1d66040e5a2d5e2a453506d8eb5c42d99993a5d04abe12d7d657e5a8607c2b73",
-      "check_name": "PermitAttributes",
-      "message": "Potentially dangerous key allowed for mass assignment",
-      "file": "app/controllers/finance/expenses_controller.rb",
-      "line": 201,
-      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
-      "code": "params.require(:expense).permit(:payee, :category, :amount, :incurred_on, :method, :reference, :notes, :vendor_id, :account_id)",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Finance::ExpensesController",
-        "method": "expense_params"
-      },
-      "user_input": ":account_id",
-      "confidence": "High",
-      "cwe_id": [
-        915
-      ]
-    },
-    {
-      "warning_type": "Dangerous Send",
-      "warning_code": 23,
-      "fingerprint": "23e403c0c6b7be9b1427f6e85fa02be20c2446dc8c99d39c8ad88c440e2e511b",
-      "check_name": "Send",
-      "message": "User controlled method execution",
-      "file": "app/controllers/projects/projects_controller.rb",
-      "line": 59,
-      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
-      "code": "Projects::Project.find(params[:id]).send(\"#{params[:event]}!\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Projects::ProjectsController",
-        "method": "transition"
-      },
-      "user_input": "params[:event]",
-      "confidence": "High",
-      "cwe_id": [
-        77
-      ]
-    },
-    {
-      "warning_type": "Mass Assignment",
-      "warning_code": 105,
-      "fingerprint": "27064ae826d5ff6a406a89461eed2e88daf91c80fcadf45e906c5d3bb0419805",
-      "check_name": "PermitAttributes",
-      "message": "Potentially dangerous key allowed for mass assignment",
-      "file": "app/controllers/users_controller.rb",
-      "line": 109,
-      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
-      "code": "params.require(:user).permit(:name, :email, :password, :active, :role)",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "UsersController",
-        "method": "user_params"
-      },
-      "user_input": ":role",
-      "confidence": "Medium",
-      "cwe_id": [
-        915
-      ]
-    },
-    {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "2b8da1b9b3e12e1cc2e29f33f80dfc60ab17b672e6df70d6c89660bd6c37c0d7",
+      "fingerprint": "1223a42229f88ff7384a4a7fb3bcd8748b40dd974a3eef510d0f5cb1daffb14f",
       "check_name": "SQL",
       "message": "Possible SQL injection",
-      "file": "app/services/search_sql.rb",
-      "line": 93,
+      "file": "app/controllers/customers_controller.rb",
+      "line": 22,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "ActiveRecord::Base.connection.execute(\"INSERT INTO #{index}(#{index}) VALUES ('rebuild')\")",
+      "code": "Arel.sql(\"#{\"(SELECT COUNT(*) FROM orders WHERE orders.customer_id = customers.id)\"} #{dir.upcase}\")",
       "render_path": null,
       "location": {
         "type": "method",
-        "class": "SearchSql",
-        "method": "ensure_fts_ready!"
+        "class": "CustomersController",
+        "method": null
       },
-      "user_input": "index",
+      "user_input": "dir.upcase",
       "confidence": "Medium",
       "cwe_id": [
         89
@@ -185,13 +119,13 @@
     {
       "warning_type": "Mass Assignment",
       "warning_code": 70,
-      "fingerprint": "314e49a5aa17e9a2d50d45ef4baa965cfe112d5149e1f961b2636a0644d4f103",
+      "fingerprint": "130603391616c439111c38dc68631381df50239fbb6c8acf7b1e0829fa352fbd",
       "check_name": "MassAssignment",
       "message": "Specify exact keys allowed for mass assignment instead of using `permit!` which allows any keys",
       "file": "app/controllers/bank_statements_controller.rb",
-      "line": 59,
+      "line": 75,
       "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
-      "code": "params.fetch(:decisions, {}).permit!",
+      "code": "params.fetch(:payers, {}).permit!",
       "render_path": null,
       "location": {
         "type": "method",
@@ -207,11 +141,121 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
+      "fingerprint": "153b2d53a52dc02028b8b90fed94ec5f0a0bd377263dfdb30d3f62da0793a744",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/customers_controller.rb",
+      "line": 23,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"(SELECT MAX(orders.occurred_at) FROM orders WHERE orders.customer_id = customers.id)\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomersController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "165e4b571c139d0f5a0b69bc5416062fc3486026bd87a3005c9afee51bd3e826",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/loyalty_controller.rb",
+      "line": 16,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"(SELECT MAX(square_loyalty_events.occurred_at) FROM square_loyalty_events WHERE square_loyalty_events.tenant_id = square_loyalty_accounts.tenant_id AND square_loyalty_events.loyalty_account_external_id = square_loyalty_accounts.external_id)\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LoyaltyController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "1d66040e5a2d5e2a453506d8eb5c42d99993a5d04abe12d7d657e5a8607c2b73",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "app/controllers/finance/expenses_controller.rb",
+      "line": 207,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:expense).permit(:payee, :category, :amount, :incurred_on, :method, :reference, :notes, :vendor_id, :account_id)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Finance::ExpensesController",
+        "method": "expense_params"
+      },
+      "user_input": ":account_id",
+      "confidence": "High",
+      "cwe_id": [
+        915
+      ]
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 70,
+      "fingerprint": "217fea645c1b0ef0110bd97bf80f3d6bff67d7e37b3be0e28b26317ebb985a16",
+      "check_name": "MassAssignment",
+      "message": "Specify exact keys allowed for mass assignment instead of using `permit!` which allows any keys",
+      "file": "app/controllers/finance/quickbooks_imports_controller.rb",
+      "line": 64,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params[:mappings].permit!",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Finance::QuickbooksImportsController",
+        "method": "mappings"
+      },
+      "user_input": null,
+      "confidence": "Medium",
+      "cwe_id": [
+        915
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "2b8da1b9b3e12e1cc2e29f33f80dfc60ab17b672e6df70d6c89660bd6c37c0d7",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/services/search_sql.rb",
+      "line": 80,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "ActiveRecord::Base.connection.execute(\"INSERT INTO #{index}(#{index}) VALUES ('rebuild')\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "SearchSql",
+        "method": "ensure_fts_ready!"
+      },
+      "user_input": "index",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
       "fingerprint": "3aa51471c02116e887181373dea80e62e94dfe8423b82a06b32eb8e39c481886",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/services/search_sql.rb",
-      "line": 89,
+      "line": 76,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
       "code": "ActiveRecord::Base.connection.execute(\"CREATE TRIGGER IF NOT EXISTS #{\"#{index}_sync\"}_delete AFTER DELETE ON #{ActiveRecord::Base.connection.quote_table_name(table_name)} BEGIN\\n  INSERT INTO #{index}(#{index}, rowid, #{columns.map do\n ActiveRecord::Base.connection.quote_column_name(column)\n end.join(\", \")}) VALUES ('delete', old.#{(\"rowid\" or ActiveRecord::Base.connection.quote_column_name(row_key))}, #{columns.map do\n \"old.#{ActiveRecord::Base.connection.quote_column_name(column)}\"\n end.join(\", \")});\\nEND\\n\")",
       "render_path": null,
@@ -221,6 +265,50 @@
         "method": "ensure_fts_ready!"
       },
       "user_input": "index",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "48ceb7b552065da3c0aa8cd26e4e7c7402d47cf3edbf78ea25202eacf9aa881c",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "app/controllers/users_controller.rb",
+      "line": 109,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:user).permit(:name, :email, :password, :active, :role, :location_ids => ([]))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "UsersController",
+        "method": "user_params"
+      },
+      "user_input": ":role",
+      "confidence": "Medium",
+      "cwe_id": [
+        915
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "4d082443571fa2846796317b4284645d51c0b043a11ebc97eb756777a8e4ff24",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/customers_controller.rb",
+      "line": 24,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"(SELECT COALESCE(SUM(orders.gross_cents), 0) FROM orders WHERE orders.customer_id = customers.id)\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomersController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
       "confidence": "Medium",
       "cwe_id": [
         89
@@ -251,39 +339,17 @@
     {
       "warning_type": "Dangerous Send",
       "warning_code": 23,
-      "fingerprint": "528a62bfbd89b12764d705cd5635adafcc26bea3c78ead5ec4d21a9ec14dae54",
+      "fingerprint": "60d45d29c95524d8c60842fe37c73f3de8fb32dab8f7d4e453c5f3d1d026aafa",
       "check_name": "Send",
       "message": "User controlled method execution",
       "file": "app/controllers/projects/tasks_controller.rb",
-      "line": 52,
+      "line": 131,
       "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
-      "code": "Projects::Task.find(params[:id]).public_send(\"may_#{params[:event]}?\")",
+      "code": "visible_tasks.find(params[:id]).public_send(\"#{params[:event]}!\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "Projects::TasksController",
-        "method": "transition"
-      },
-      "user_input": "params[:event]",
-      "confidence": "High",
-      "cwe_id": [
-        77
-      ]
-    },
-    {
-      "warning_type": "Dangerous Send",
-      "warning_code": 23,
-      "fingerprint": "5f4fb04a196806ef1473004aaa374a3698b196670a98fac73ee7c2e2e4064f9f",
-      "check_name": "Send",
-      "message": "User controlled method execution",
-      "file": "app/controllers/people/employees_controller.rb",
-      "line": 156,
-      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
-      "code": "People::Employee.unscoped.find_by!(:tenant_id => Current.tenant_id, :id => params[:id]).public_send(\"may_#{params[:event]}?\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "People::EmployeesController",
         "method": "transition"
       },
       "user_input": "params[:event]",
@@ -317,28 +383,6 @@
     {
       "warning_type": "Dangerous Send",
       "warning_code": 23,
-      "fingerprint": "680f09f2dc41dfd5a8d8b0b6fb6db8e082fc5b01bb8aaf71a1cb1d7593e68df4",
-      "check_name": "Send",
-      "message": "User controlled method execution",
-      "file": "app/controllers/projects/tasks_controller.rb",
-      "line": 53,
-      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
-      "code": "Projects::Task.find(params[:id]).send(\"#{params[:event]}!\")",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Projects::TasksController",
-        "method": "transition"
-      },
-      "user_input": "params[:event]",
-      "confidence": "High",
-      "cwe_id": [
-        77
-      ]
-    },
-    {
-      "warning_type": "Dangerous Send",
-      "warning_code": 23,
       "fingerprint": "6f115d883b4dfea1ec5e07a75d1470680b4a15073d3f8e0617a465c77e8945d7",
       "check_name": "Send",
       "message": "User controlled method execution",
@@ -365,7 +409,7 @@
       "check_name": "Send",
       "message": "User controlled method execution",
       "file": "app/controllers/projects/projects_controller.rb",
-      "line": 58,
+      "line": 131,
       "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
       "code": "Projects::Project.find(params[:id]).public_send(\"may_#{params[:event]}?\")",
       "render_path": null,
@@ -405,6 +449,28 @@
     {
       "warning_type": "Dangerous Send",
       "warning_code": 23,
+      "fingerprint": "8c8fc500473a41905eace06cf65eb1e98c02eae2f58f3e476ece52a2ce25f2cd",
+      "check_name": "Send",
+      "message": "User controlled method execution",
+      "file": "app/controllers/people/employees_controller.rb",
+      "line": 162,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
+      "code": "People::Employee.including_merged.find_by!(:id => params[:id]).send(\"#{params[:event]}!\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "People::EmployeesController",
+        "method": "transition"
+      },
+      "user_input": "params[:event]",
+      "confidence": "High",
+      "cwe_id": [
+        77
+      ]
+    },
+    {
+      "warning_type": "Dangerous Send",
+      "warning_code": 23,
       "fingerprint": "a0046f2d0e632c3e9f48d4615393e3dfaa6c4cecb12a67b09636288a3c247804",
       "check_name": "Send",
       "message": "User controlled method execution",
@@ -427,17 +493,17 @@
     {
       "warning_type": "Dangerous Send",
       "warning_code": 23,
-      "fingerprint": "a1b1e83b2233e0606d703f396c5e97d0b691f2d3530cc4ecaacd533001d42838",
+      "fingerprint": "a3278ed392d1c0b26092219a48217061596d818c1fec19738144e0f381f61cda",
       "check_name": "Send",
       "message": "User controlled method execution",
-      "file": "app/controllers/people/employees_controller.rb",
-      "line": 157,
+      "file": "app/controllers/projects/tasks_controller.rb",
+      "line": 127,
       "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
-      "code": "People::Employee.unscoped.find_by!(:tenant_id => Current.tenant_id, :id => params[:id]).send(\"#{params[:event]}!\")",
+      "code": "visible_tasks.find(params[:id]).public_send(\"may_#{params[:event]}?\")",
       "render_path": null,
       "location": {
         "type": "method",
-        "class": "People::EmployeesController",
+        "class": "Projects::TasksController",
         "method": "transition"
       },
       "user_input": "params[:event]",
@@ -449,11 +515,55 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
+      "fingerprint": "aff629ed97a2e5cbe71f006c81f9a35298dca16238061dab27b696283f7800f8",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/loyalty_controller.rb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"(SELECT LOWER(COALESCE(NULLIF(TRIM(customers.preferred_name), ''), TRIM(COALESCE(customers.last_name, '') || ' ' || COALESCE(customers.first_name, '')))) FROM customers WHERE customers.tenant_id = square_loyalty_accounts.tenant_id AND customers.source = 'square' AND customers.external_id = square_loyalty_accounts.square_customer_id LIMIT 1)\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LoyaltyController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "b8f214b4528be74c5b41c68c1331e485984dd7a1c077c7675e03da71012acf70",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/models/pay_rules.rb",
+      "line": 50,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "load(Current.tenant_id)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PayRules",
+        "method": "PayRules.current"
+      },
+      "user_input": "Current.tenant_id",
+      "confidence": "Medium",
+      "cwe_id": [
+        22
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
       "fingerprint": "ba90b0a709aa4b86f27f960b5f4f9d03257f93acfce3d0cc65f4c196d9d065ab",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/services/search_sql.rb",
-      "line": 78,
+      "line": 65,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
       "code": "ActiveRecord::Base.connection.execute(\"CREATE TRIGGER IF NOT EXISTS #{\"#{index}_sync\"}_insert AFTER INSERT ON #{ActiveRecord::Base.connection.quote_table_name(table_name)} BEGIN\\n  INSERT INTO #{index}(rowid, #{columns.map do\n ActiveRecord::Base.connection.quote_column_name(column)\n end.join(\", \")}) VALUES (new.#{(\"rowid\" or ActiveRecord::Base.connection.quote_column_name(row_key))}, #{columns.map do\n \"new.#{ActiveRecord::Base.connection.quote_column_name(column)}\"\n end.join(\", \")});\\nEND\\n\")",
       "render_path": null,
@@ -469,13 +579,35 @@
       ]
     },
     {
+      "warning_type": "Dangerous Send",
+      "warning_code": 23,
+      "fingerprint": "bacfc046830828b44912c674a75afcf934e92cc66274a9ca2287e04c4036a8b3",
+      "check_name": "Send",
+      "message": "User controlled method execution",
+      "file": "app/controllers/people/employees_controller.rb",
+      "line": 161,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
+      "code": "People::Employee.including_merged.find_by!(:id => params[:id]).public_send(\"may_#{params[:event]}?\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "People::EmployeesController",
+        "method": "transition"
+      },
+      "user_input": "params[:event]",
+      "confidence": "High",
+      "cwe_id": [
+        77
+      ]
+    },
+    {
       "warning_type": "SQL Injection",
       "warning_code": 0,
       "fingerprint": "bb5eb7b1ea28fda36dffbcc686add5da8b45a4a1218065d14a36e86f9152b12e",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/services/search_sql.rb",
-      "line": 83,
+      "line": 70,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
       "code": "ActiveRecord::Base.connection.execute(\"CREATE TRIGGER IF NOT EXISTS #{\"#{index}_sync\"}_update AFTER UPDATE ON #{ActiveRecord::Base.connection.quote_table_name(table_name)} BEGIN\\n  INSERT INTO #{index}(#{index}, rowid, #{columns.map do\n ActiveRecord::Base.connection.quote_column_name(column)\n end.join(\", \")}) VALUES ('delete', old.#{(\"rowid\" or ActiveRecord::Base.connection.quote_column_name(row_key))}, #{columns.map do\n \"old.#{ActiveRecord::Base.connection.quote_column_name(column)}\"\n end.join(\", \")});\\n  INSERT INTO #{index}(rowid, #{columns.map do\n ActiveRecord::Base.connection.quote_column_name(column)\n end.join(\", \")}) VALUES (new.#{(\"rowid\" or ActiveRecord::Base.connection.quote_column_name(row_key))}, #{columns.map do\n \"new.#{ActiveRecord::Base.connection.quote_column_name(column)}\"\n end.join(\", \")});\\nEND\\n\")",
       "render_path": null,
@@ -493,11 +625,121 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
+      "fingerprint": "c852eccebd5a80c808816c18cb95c8919d708a312d033113a2d42c2bb16c3b5b",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/customers_controller.rb",
+      "line": 19,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"CASE customers.crm_status #{Core::Customer::CRM_STATUSES.each_with_index.map do\n \"WHEN '#{status}' THEN #{i}\"\n end.join(\" \")} ELSE #{Core::Customer::CRM_STATUSES.size} END\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomersController",
+        "method": null
+      },
+      "user_input": "Core::Customer::CRM_STATUSES.each_with_index",
+      "confidence": "High",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "Dangerous Send",
+      "warning_code": 23,
+      "fingerprint": "d70cb84cba64b3c542edfdcc8d37d811ffbe046a0d5ab8dcfcad31244b07901a",
+      "check_name": "Send",
+      "message": "User controlled method execution",
+      "file": "app/controllers/projects/projects_controller.rb",
+      "line": 133,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
+      "code": "Projects::Project.find(params[:id]).public_send(\"#{params[:event]}!\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Projects::ProjectsController",
+        "method": "transition"
+      },
+      "user_input": "params[:event]",
+      "confidence": "High",
+      "cwe_id": [
+        77
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "dd38b14fc0f828fb18c12426b4b166c96806eeb2089fc9eae13549d0e1ea2844",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/customers_controller.rb",
+      "line": 20,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{\"(SELECT LOWER(COALESCE(NULLIF(TRIM(users.name), ''), users.email)) FROM users WHERE users.id = customers.owner_id)\"} #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomersController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "e626162e38fa40fdd40f23bec5bd9fd58fe8234178ee6d0614868439145e0418",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/customers_controller.rb",
+      "line": 18,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"LOWER(customers.email) #{dir.upcase}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "CustomersController",
+        "method": null
+      },
+      "user_input": "dir.upcase",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "f1e626723259741b9d50e426d40b041f807b5c781dd3d1851ace765136fe63f2",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/pos_checkouts_controller.rb",
+      "line": 87,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Compliance::SaleGate::Override.from(params.permit(:override_user_id, :override_pin).merge(:override_reason => params[:reason]))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PosCheckoutsController",
+        "method": "reverse"
+      },
+      "user_input": "params.permit(:override_user_id, :override_pin).merge(:override_reason => params[:reason])",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ]
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
       "fingerprint": "ff163873e893de10e862093823709902d0f816a5f2d03faf00f2742315682c1b",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/services/search_sql.rb",
-      "line": 73,
+      "line": 60,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
       "code": "ActiveRecord::Base.connection.select_values(\"SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN (#{[\"insert\", \"update\", \"delete\"].map do\n \"#{\"#{index}_sync\"}_#{:BRAKEMAN_SAFE_LITERAL}\"\n end.map do\n ActiveRecord::Base.connection.quote(name)\n end.join(\", \")})\")",
       "render_path": null,
